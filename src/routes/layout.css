@@ -10,9 +10,14 @@
         --fg-subtle: hsla(0, 0%, 89%, 0.56);
         --rule: hsla(0, 0%, 100%, 0.12);
         --rule-strong: hsla(0, 0%, 100%, 0.24);
-        --accent: hsla(255, 85%, 80%, 1);
+        --accent: hsla(255, 85%, 75%, 1);
         --accent-ink: hsla(0, 0%, 10%, 1);
         --footer-height: clamp(14rem, 32vw, 26rem);
+    }
+
+    html {
+        /* font-size: 106.25%; */
+        font-size: 112.5%;
     }
 
     html,
