@@ -29,14 +29,38 @@
 <div class="page-grid" bind:this={pageEl}>
     <header class="page-header">
         <div class="page-header-meta">
-            <p class="label" data-split="lines" data-split-immediate data-split-delay="0.12">Mwanda.dev</p>
-            <p class="meta-detail" data-split="lines" data-split-immediate data-split-delay="0.16">
+            <p
+                class="label"
+                data-split="lines"
+                data-split-immediate
+                data-split-delay="0.12"
+            >
+                Mwanda.dev
+            </p>
+            <p
+                class="meta-detail"
+                data-split="lines"
+                data-split-immediate
+                data-split-delay="0.16"
+            >
                 Selected work &amp; enquiries
             </p>
         </div>
 
-        <h1 class="page-header-title" data-split="letters" data-split-immediate data-split-delay="0.08">Work</h1>
-        <p class="page-header-aside" data-split="lines" data-split-immediate data-split-delay="0.2">
+        <h1
+            class="page-header-title"
+            data-split="letters"
+            data-split-immediate
+            data-split-delay="0.08"
+        >
+            Work
+        </h1>
+        <p
+            class="page-header-aside"
+            data-split="lines"
+            data-split-immediate
+            data-split-delay="0.2"
+        >
             Selected projects across website design, front-end engineering, and
             automation.
         </p>
@@ -49,12 +73,18 @@
                     <span class="work-index"
                         >{String(i + 1).padStart(2, "0")}</span
                     >
-                    <h2 class="work-title" data-split="words">{project.name}</h2>
-                    <p class="work-outcome" data-split="lines">{project.outcome}</p>
+                    <h2 class="work-title" data-split="words">
+                        {project.name}
+                    </h2>
+                    <p class="work-outcome" data-split="lines">
+                        {project.outcome}
+                    </p>
                 </li>
             {/each}
         </ul>
-        <p class="note" data-split="lines">More detailed case studies available on request.</p>
+        <p class="note" data-split="lines">
+            More detailed case studies available on request.
+        </p>
     </section>
 
     <section class="section">
@@ -86,8 +116,8 @@
         </div>
         <div class="section-body text-block">
             <p>
-                <a href="mailto:you@example.com" class="contact-email"
-                    >you@example.com</a
+                <a href="mailto:hello@mwanda.dev" class="contact-email"
+                    >hello@mwanda.dev</a
                 ><br />
                 Lusaka, Zambia<br />
                 Available for remote work and local clients.
