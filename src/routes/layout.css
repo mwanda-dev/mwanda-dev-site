@@ -68,6 +68,85 @@
     column-gap: var(--gutter);
 }
 
+.preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    color: var(--fg);
+}
+
+.preloader-backdrop {
+    --window-width: clamp(9rem, 18vw, 14rem);
+    --window-height: clamp(9rem, 18vw, 14rem);
+
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-color: var(--accent);
+    -webkit-mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    -webkit-mask-size:
+        100% 100%,
+        var(--window-width) var(--window-height);
+    -webkit-mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-composite: xor;
+    mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    mask-size:
+        100% 100%,
+        var(--window-width) var(--window-height);
+    mask-position: center;
+    mask-repeat: no-repeat;
+    mask-composite: exclude;
+}
+
+.preloader-content {
+    grid-column: content-start / content-end;
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    container-type: inline-size;
+}
+
+.preloader-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: clamp(9rem, 18vw, 14rem);
+    height: clamp(9rem, 18vw, 14rem);
+    background-color: var(--bg);
+    color: var(--fg);
+    clip-path: inset(0 100% 0 0);
+    transform: translate(-50%, -50%);
+}
+
+.preloader-counter {
+    margin: 0;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+    clip-path: inset(0 100% 0 0);
+}
+
+.preloader-wordmark {
+    position: absolute;
+    right: 0;
+    bottom: clamp(1rem, 2vw, 1.5rem);
+    left: 0;
+    width: 100%;
+    margin: 0;
+    font-size: 15.75cqi;
+    font-weight: 500;
+    line-height: 0.8;
+    letter-spacing: -0.055em;
+    white-space: nowrap;
+    color: var(--bg);
+    visibility: hidden;
+}
+
 /* Static film grain overlay via feTurbulence */
 .grain {
     position: fixed;
@@ -571,6 +650,12 @@
 
 .footer-wordmark .letter:last-child {
     left: 0.04em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .preloader {
+        display: none;
+    }
 }
 
 /* Desktop 12-column choreography */

@@ -46,7 +46,7 @@
             data-split-immediate
             data-split-delay="0.08"
         >
-            Design &amp; Construction<br />
+            Architecture &amp; Construction<br />
             for the Modern Web.
         </h1>
 

@@ -13,14 +13,202 @@
     import type { LayoutProps } from "./$types";
 
     let { children }: LayoutProps = $props();
+    let isPreloading = $state(false);
     let navEl: HTMLElement | undefined;
     let shellEl: HTMLElement | undefined;
     let footerWordmarkEl: HTMLElement | undefined;
+    let preloaderEl: HTMLElement | undefined;
+    let preloaderBackdropEl: HTMLElement | undefined;
+    let preloaderPanelEl: HTMLElement | undefined;
+    let preloaderCounterEl: HTMLElement | undefined;
+    let preloaderWordmarkEl: HTMLElement | undefined;
 
     onMount(() => {
         gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
         if (!CustomEase.get("osmo-ease")) {
             CustomEase.create("osmo-ease", "0.625, 0.05, 0, 1");
+        }
+        if (!CustomEase.get("preloader-ease")) {
+            CustomEase.create("preloader-ease", "0.85, 0, 0.15, 1");
+        }
+
+        let preloaderTimeline: gsap.core.Timeline | undefined;
+        let preloaderWordmarkSplit: SplitText | undefined;
+        let preloaderWordmarkTween: gsap.core.Tween | undefined;
+
+        if (
+            preloaderEl &&
+            preloaderBackdropEl &&
+            preloaderPanelEl &&
+            preloaderCounterEl &&
+            preloaderWordmarkEl
+        ) {
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                gsap.set(preloaderEl, { display: "none" });
+            } else {
+                isPreloading = true;
+                preloaderWordmarkSplit = SplitText.create(preloaderWordmarkEl, {
+                    type: "chars",
+                    mask: "lines",
+                    charsClass: "letter",
+                });
+                gsap.set(preloaderWordmarkSplit.chars, { yPercent: 110 });
+                gsap.set(preloaderWordmarkEl, { visibility: "visible" });
+
+                const panelBounds = preloaderPanelEl.getBoundingClientRect();
+                preloaderBackdropEl.style.setProperty(
+                    "--window-width",
+                    `${panelBounds.width}px`,
+                );
+                preloaderBackdropEl.style.setProperty(
+                    "--window-height",
+                    `${panelBounds.height}px`,
+                );
+
+                const progress = { value: 0 };
+                const updateCounter = () => {
+                    if (preloaderCounterEl) {
+                        preloaderCounterEl.textContent = `${Math.round(progress.value)}%`;
+                    }
+                };
+                const wordmarkAtFortyPercent =
+                    0.2 + ((40 - 20) / (55 - 20)) * 0.25;
+                const revealAt = 0.85 + 0.2;
+
+                preloaderTimeline = gsap
+                    .timeline({
+                        onComplete: () => {
+                            preloaderEl?.style.setProperty("display", "none");
+                            isPreloading = false;
+                        },
+                    })
+                    .to(
+                        preloaderPanelEl,
+                        {
+                            clipPath: "inset(0)",
+                            duration: 0.2,
+                            ease: "preloader-ease",
+                        },
+                        0,
+                    )
+                    .to(
+                        preloaderCounterEl,
+                        {
+                            clipPath: "inset(0)",
+                            duration: 0.2,
+                            ease: "preloader-ease",
+                        },
+                        0,
+                    )
+                    .to(
+                        progress,
+                        {
+                            value: 20,
+                            duration: 0.2,
+                            ease: "none",
+                            snap: { value: 1 },
+                            onUpdate: updateCounter,
+                        },
+                        0,
+                    )
+                    .to(
+                        progress,
+                        {
+                            value: 55,
+                            duration: 0.25,
+                            ease: "none",
+                            snap: { value: 1 },
+                            onUpdate: updateCounter,
+                        },
+                        0.2,
+                    )
+                    .to(
+                        progress,
+                        {
+                            value: 95,
+                            duration: 0.35,
+                            ease: "none",
+                            snap: { value: 1 },
+                            onUpdate: updateCounter,
+                        },
+                        0.45,
+                    )
+                    .to(
+                        progress,
+                        {
+                            value: 100,
+                            duration: 0.05,
+                            ease: "none",
+                            snap: { value: 1 },
+                            onUpdate: updateCounter,
+                        },
+                        0.8,
+                    )
+                    .call(
+                        () => {
+                            if (!preloaderWordmarkSplit) return;
+                            preloaderWordmarkTween = gsap.fromTo(
+                                preloaderWordmarkSplit.chars,
+                                { yPercent: 110 },
+                                {
+                                    yPercent: 0,
+                                    duration: 0.7,
+                                    stagger: 0.025,
+                                    ease: "osmo-ease",
+                                },
+                            );
+                        },
+                        [],
+                        wordmarkAtFortyPercent,
+                    )
+                    .set(preloaderCounterEl, { autoAlpha: 0 }, revealAt)
+                    .to(
+                        preloaderPanelEl,
+                        {
+                            width: "100vw",
+                            duration: 0.4,
+                            ease: "preloader-ease",
+                        },
+                        revealAt,
+                    )
+                    .to(
+                        preloaderBackdropEl,
+                        {
+                            "--window-width": "100vw",
+                            duration: 0.4,
+                            ease: "preloader-ease",
+                        },
+                        revealAt,
+                    )
+                    .to(
+                        preloaderPanelEl,
+                        {
+                            height: "100vh",
+                            duration: 0.4,
+                            ease: "preloader-ease",
+                        },
+                        revealAt + 0.4,
+                    )
+                    .to(
+                        preloaderBackdropEl,
+                        {
+                            "--window-height": "100vh",
+                            duration: 0.4,
+                            ease: "preloader-ease",
+                        },
+                        revealAt + 0.4,
+                    )
+                    .to(
+                        preloaderPanelEl,
+                        {
+                            backgroundColor: "transparent",
+                            duration: 0.8,
+                            ease: "preloader-ease",
+                        },
+                        revealAt,
+                    )
+                    .timeScale(0.4);
+            }
         }
 
         const lenis = new Lenis();
@@ -75,6 +263,9 @@
         }
 
         return () => {
+            preloaderTimeline?.kill();
+            preloaderWordmarkTween?.kill();
+            preloaderWordmarkSplit?.revert();
             footerTrigger?.kill();
             footerTween?.kill();
             footerSplit?.revert();
@@ -87,6 +278,13 @@
 
 <svelte:head>
     <link rel="icon" href={favicon} />
+    <noscript>
+        <style>
+            .preloader {
+                display: none !important;
+            }
+        </style>
+    </noscript>
 </svelte:head>
 
 <svg class="grain" aria-hidden="true" width="100%" height="100%">
@@ -101,7 +299,23 @@
     <rect width="100%" height="100%" filter="url(#grain-filter)" />
 </svg>
 
-<div class="page-shell" bind:this={shellEl}>
+<div
+    class="preloader page-grid"
+    bind:this={preloaderEl}
+    aria-hidden="true"
+>
+    <div class="preloader-backdrop" bind:this={preloaderBackdropEl}></div>
+    <div class="preloader-content">
+        <p class="preloader-wordmark" bind:this={preloaderWordmarkEl}>
+            MWANDA.DEV
+        </p>
+    </div>
+    <div class="preloader-panel" bind:this={preloaderPanelEl}>
+        <p class="preloader-counter" bind:this={preloaderCounterEl}>0%</p>
+    </div>
+</div>
+
+<div class="page-shell" bind:this={shellEl} inert={isPreloading}>
     <header class="site-nav page-grid" bind:this={navEl}>
         <div class="site-nav-inner">
             <a href="/" class="site-brand">
@@ -142,7 +356,7 @@
     </main>
 </div>
 
-<footer class="site-footer-reveal page-grid">
+<footer class="site-footer-reveal page-grid" inert={isPreloading}>
     <div class="site-footer-inner">
         <div class="footer-meta">
             <p class="footer-left">Mwanda.dev</p>
