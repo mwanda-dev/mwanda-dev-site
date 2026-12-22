@@ -15,11 +15,6 @@
         --footer-height: clamp(14rem, 32vw, 26rem);
     }
 
-    html {
-        /* font-size: 106.25%; */
-        font-size: 112.5%;
-    }
-
     html,
     body {
         font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -92,6 +87,17 @@
     background-color: var(--bg);
     margin-bottom: var(--footer-height);
     border-bottom: 1px solid var(--rule);
+}
+
+/* SplitText line mask padding so descenders and underlines never clip */
+.line-mask {
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+}
+
+.word,
+.letter {
+    display: inline-block;
 }
 
 /* Subgrid helper so sections align directly to the 12 content columns */
@@ -251,9 +257,9 @@
     grid-column: content-start / content-end;
     display: grid;
     grid-template-columns: subgrid;
-    padding-block: clamp(3.5rem, 7vw, 6.5rem);
+    padding-block: clamp(7rem, 14vw, 13rem);
     border-top: 1px solid var(--rule);
-    row-gap: 2.5rem;
+    row-gap: 3rem;
     align-items: start;
 }
 
@@ -279,11 +285,22 @@
 }
 
 .section-title {
+    position: relative;
     grid-column: 1 / -1;
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
+    width: fit-content;
+    --underline-scale: 0;
+}
+
+.section-title::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -0.16em;
+    width: 100%;
+    height: 2px;
+    background-color: var(--accent);
+    transform-origin: left center;
+    transform: scaleX(var(--underline-scale));
 }
 
 .section-body {
@@ -394,15 +411,26 @@
 }
 
 .work-title {
+    position: relative;
     grid-column: 1 / -1;
+    width: fit-content;
     font-size: clamp(1.5rem, 2.5vw, 2.25rem);
     font-weight: 300;
     line-height: 1.1;
     letter-spacing: -0.025em;
-    text-decoration: underline;
-    text-decoration-color: var(--accent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
+    --underline-scale: 0;
+}
+
+.work-title::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -0.16em;
+    width: 100%;
+    height: 2px;
+    background-color: var(--accent);
+    transform-origin: left center;
+    transform: scaleX(var(--underline-scale));
 }
 
 .work-outcome {
@@ -427,9 +455,9 @@
     grid-column: content-start / content-end;
     display: grid;
     grid-template-columns: subgrid;
-    padding-block: clamp(5rem, 9vw, 9rem) clamp(5rem, 10vw, 10rem);
+    padding-block: clamp(8rem, 15vw, 14rem) clamp(8rem, 16vw, 15rem);
     border-top: 1px solid var(--rule);
-    row-gap: 2.5rem;
+    row-gap: 3rem;
     align-items: end;
 }
 

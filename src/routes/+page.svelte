@@ -1,24 +1,12 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import gsap from "gsap";
-    import { SplitText } from "gsap/all";
+    import { initMaskedTextReveal } from "#lib/animations/splitReveal.ts";
+
+    let pageEl: HTMLElement | undefined;
 
     onMount(() => {
-        gsap.registerPlugin(SplitText);
-
-        SplitText.create(".title", {
-            type: "words, lines",
-            autoSplit: true,
-            onSplit(self) {
-                return gsap.from(self.words, {
-                    yPercent: 100,
-                    duration: 1,
-                    ease: "expo.out",
-                    autoAlpha: 0,
-                    stagger: 0.06,
-                });
-            },
-        });
+        if (!pageEl) return;
+        return initMaskedTextReveal(pageEl);
     });
 
     const capabilities = [
@@ -31,21 +19,52 @@
     ];
 </script>
 
-<div class="page-grid">
+<div class="page-grid" bind:this={pageEl}>
     <header class="hero">
         <div class="hero-meta">
-            <p class="label">Mwanda.dev</p>
-            <p class="meta-detail">Web design, engineering &amp; automation</p>
+            <!-- <p
+                 class="label"
+                 data-split="lines"
+                 data-split-immediate
+                 data-split-delay="0.12"
+                 >
+                 Mwanda.dev
+                 </p> -->
+            <p
+                class="meta-detail"
+                data-split="lines"
+                data-split-immediate
+                data-split-delay="0.16"
+            >
+                Web design, engineering &amp; automation
+            </p>
         </div>
 
-        <h1 class="title hero-title">
-            Design &amp; build<br />
-            for the web.
+        <h1
+            class="title hero-title"
+            data-split="letters"
+            data-split-immediate
+            data-split-delay="0.08"
+        >
+            Design &amp; Construction<br />
+            for the Modern Web.
         </h1>
 
         <div class="hero-foot">
-            <p class="hero-foot-note">Lusaka, Zambia — Remote &amp; local</p>
-            <p class="lede">
+            <p
+                class="hero-foot-note"
+                data-split="lines"
+                data-split-immediate
+                data-split-delay="0.28"
+            >
+                Lusaka, Zambia — Remote &amp; local
+            </p>
+            <p
+                class="lede"
+                data-split="lines"
+                data-split-immediate
+                data-split-delay="0.22"
+            >
                 Automations that remove friction.<br />
                 One person. Full accountability.
             </p>
@@ -55,20 +74,20 @@
     <section class="section">
         <div class="section-head">
             <span class="section-index">01</span>
-            <h2 class="section-title">What I do</h2>
+            <h2 class="section-title" data-split="words">What I do</h2>
         </div>
         <div class="section-body text-block">
-            <p class="text-lead">
+            <p class="text-lead" data-split="words">
                 Most clients come to me because they need both the surface and
                 the system.
             </p>
-            <p>
+            <p data-split="lines">
                 Websites designed and built by the same person — no handoff
                 gaps. Automations that handle the repetitive work: form
                 processing, data flows, notifications, internal tools, content
                 pipelines.
             </p>
-            <p>
+            <p data-split="lines">
                 Clean, maintainable code and considered visual systems so the
                 result still works and still looks intentional a year later.
             </p>
@@ -78,15 +97,15 @@
     <section class="section">
         <div class="section-head">
             <span class="section-index">02</span>
-            <h2 class="section-title">How it works</h2>
+            <h2 class="section-title" data-split="words">How it works</h2>
         </div>
         <div class="section-body text-block">
-            <p class="text-lead">
+            <p class="text-lead" data-split="words">
                 You talk to me. I scope it. I design it. I build it. I hand it
                 over with documentation and, where useful, the automations that
                 make it sustainable.
             </p>
-            <p>
+            <p data-split="lines">
                 No large team. No account managers. Direct communication and
                 clear delivery.
             </p>
@@ -96,7 +115,7 @@
     <section class="section">
         <div class="section-head">
             <span class="section-index">03</span>
-            <h2 class="section-title">Capabilities</h2>
+            <h2 class="section-title" data-split="words">Capabilities</h2>
         </div>
         <div class="section-body">
             <ul class="capability-list">
@@ -105,7 +124,7 @@
                         <span class="item-index"
                             >{String(i + 1).padStart(2, "0")}</span
                         >
-                        <span>{item}</span>
+                        <span data-split="lines">{item}</span>
                     </li>
                 {/each}
             </ul>
@@ -113,7 +132,7 @@
     </section>
 
     <section class="cta">
-        <p class="cta-copy">
+        <p class="cta-copy" data-split="lines">
             If you have a site that needs to be designed and built properly, or
             processes that should run without constant attention —
         </p>
