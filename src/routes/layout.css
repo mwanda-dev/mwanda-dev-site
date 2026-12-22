@@ -76,7 +76,7 @@
     height: 100%;
     pointer-events: none;
     z-index: 100;
-    opacity: 0.45;
+    opacity: 0.3;
     mix-blend-mode: overlay;
 }
 
@@ -512,6 +512,8 @@
 
 /* Fixed Footer Reveal */
 .site-footer-reveal {
+    --footer-padding-bottom: clamp(1rem, 2vw, 1.5rem);
+
     position: fixed;
     left: 0;
     right: 0;
@@ -520,12 +522,14 @@
     height: var(--footer-height);
     background-color: var(--accent);
     color: var(--accent-ink);
-    padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 2vw, 1.5rem);
+    padding-block: clamp(1.5rem, 3vw, 2.5rem) var(--footer-padding-bottom);
     overflow: hidden;
 }
 
 .site-footer-inner {
     grid-column: content-start / content-end;
+    position: relative;
+    container-type: inline-size;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -543,12 +547,30 @@
 }
 
 .footer-wordmark {
-    font-size: clamp(2.85rem, 13.8vw, 16rem);
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 15.75cqi;
     font-weight: 500;
     line-height: 0.8;
     letter-spacing: -0.055em;
     white-space: nowrap;
     user-select: none;
+}
+
+.footer-wordmark .letter {
+    flex: 0 0 auto;
+}
+
+.footer-wordmark .letter:first-child {
+    left: -0.075em;
+}
+
+.footer-wordmark .letter:last-child {
+    left: 0.04em;
 }
 
 /* Desktop 12-column choreography */
