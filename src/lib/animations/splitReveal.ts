@@ -4,6 +4,7 @@ import { CustomEase } from "gsap/CustomEase";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export type SplitType = "lines" | "words" | "letters";
+export const PRELOADER_REVEAL_EVENT = "preloader:reveal";
 
 const SPLIT_CONFIG: Record<SplitType, { duration: number; stagger: number }> = {
     lines: { duration: 0.8, stagger: 0.08 },
@@ -21,7 +22,8 @@ export function registerSplitPlugins() {
 }
 
 export function initMaskedTextReveal(
-    root: { querySelectorAll: (selectors: string) => NodeListOf<HTMLElement> } = document
+    root: { querySelectorAll: (selectors: string) => NodeListOf<HTMLElement> } = document,
+    afterSetup?: () => void,
 ): () => void {
     registerSplitPlugins();
 
@@ -147,6 +149,7 @@ export function initMaskedTextReveal(
         });
 
         ScrollTrigger.refresh();
+        afterSetup?.();
     };
 
     if (typeof document !== "undefined" && document.fonts?.ready) {
@@ -159,5 +162,46 @@ export function initMaskedTextReveal(
         cancelled = true;
         ctx.revert();
         splits.forEach((split) => split.revert());
+    };
+}
+
+export function initMaskedTextRevealAfterPreloader(
+    root: { querySelectorAll: (selectors: string) => NodeListOf<HTMLElement> }
+): () => void {
+    const preloader = document.querySelector(".preloader");
+    if (!preloader || getComputedStyle(preloader).display === "none") {
+        return initMaskedTextReveal(root);
+    }
+
+    let cancelled = false;
+    let restored = false;
+    let cleanup = () => {};
+    const immediateElements = Array.from(
+        root.querySelectorAll("[data-split-immediate]"),
+    );
+    const originalVisibility = immediateElements.map((element) => {
+        const visibility = element.style.visibility;
+        element.style.visibility = "hidden";
+        return visibility;
+    });
+    const restoreVisibility = () => {
+        if (restored) return;
+        restored = true;
+        immediateElements.forEach((element, index) => {
+            element.style.visibility = originalVisibility[index];
+        });
+    };
+    const start = () => {
+        if (cancelled) return;
+        cleanup = initMaskedTextReveal(root, restoreVisibility);
+    };
+
+    window.addEventListener(PRELOADER_REVEAL_EVENT, start, { once: true });
+
+    return () => {
+        cancelled = true;
+        window.removeEventListener(PRELOADER_REVEAL_EVENT, start);
+        restoreVisibility();
+        cleanup();
     };
 }

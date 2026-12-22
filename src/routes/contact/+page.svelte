@@ -1,12 +1,12 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { initMaskedTextReveal } from "#lib/animations/splitReveal.ts";
+    import { initMaskedTextRevealAfterPreloader } from "#lib/animations/splitReveal.ts";
 
     let pageEl: HTMLElement | undefined;
 
     onMount(() => {
         if (!pageEl) return;
-        return initMaskedTextReveal(pageEl);
+        return initMaskedTextRevealAfterPreloader(pageEl);
     });
 
     const projects = [

@@ -9,7 +9,10 @@
     import { ScrollTrigger } from "gsap/ScrollTrigger";
     import { SplitText } from "gsap/SplitText";
     import { CustomEase } from "gsap/CustomEase";
-    import { initMaskedTextReveal } from "#lib/animations/splitReveal.ts";
+    import {
+        initMaskedTextRevealAfterPreloader,
+        PRELOADER_REVEAL_EVENT,
+    } from "#lib/animations/splitReveal.ts";
     import type { LayoutProps } from "./$types";
 
     let { children }: LayoutProps = $props();
@@ -35,6 +38,12 @@
         let preloaderTimeline: gsap.core.Timeline | undefined;
         let preloaderWordmarkSplit: SplitText | undefined;
         let preloaderWordmarkTween: gsap.core.Tween | undefined;
+        const cleanupNavReveal = navEl
+            ? initMaskedTextRevealAfterPreloader(navEl)
+            : () => {};
+        const startInitialReveals = () => {
+            window.dispatchEvent(new Event(PRELOADER_REVEAL_EVENT));
+        };
 
         if (
             preloaderEl &&
@@ -45,6 +54,7 @@
         ) {
             if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
                 gsap.set(preloaderEl, { display: "none" });
+                startInitialReveals();
             } else {
                 isPreloading = true;
                 preloaderWordmarkSplit = SplitText.create(preloaderWordmarkEl, {
@@ -71,9 +81,10 @@
                         preloaderCounterEl.textContent = `${Math.round(progress.value)}%`;
                     }
                 };
-                const wordmarkAtFortyPercent =
-                    0.2 + ((40 - 20) / (55 - 20)) * 0.25;
+                const wordmarkAtThirtyFivePercent =
+                    0.2 + ((35 - 20) / (55 - 20)) * 0.25;
                 const revealAt = 0.85 + 0.2;
+                const headerRevealAt = revealAt + 0.4 + 0.2;
 
                 preloaderTimeline = gsap
                     .timeline({
@@ -159,9 +170,27 @@
                             );
                         },
                         [],
-                        wordmarkAtFortyPercent,
+                        wordmarkAtThirtyFivePercent,
                     )
                     .set(preloaderCounterEl, { autoAlpha: 0 }, revealAt)
+                    .call(startInitialReveals, [], headerRevealAt)
+                    .call(
+                        () => {
+                            if (!preloaderWordmarkSplit) return;
+                            preloaderWordmarkTween?.kill();
+                            preloaderWordmarkTween = gsap.to(
+                                preloaderWordmarkSplit.chars,
+                                {
+                                    yPercent: 110,
+                                    duration: 0.2,
+                                    stagger: 0.012,
+                                    ease: "osmo-ease",
+                                },
+                            );
+                        },
+                        [],
+                        revealAt + 0.4,
+                    )
                     .to(
                         preloaderPanelEl,
                         {
@@ -209,6 +238,8 @@
                     )
                     .timeScale(0.4);
             }
+        } else {
+            startInitialReveals();
         }
 
         const lenis = new Lenis();
@@ -221,8 +252,6 @@
 
         gsap.ticker.add(updateLenis);
         gsap.ticker.lagSmoothing(0);
-
-        const cleanupNavReveal = navEl ? initMaskedTextReveal(navEl) : () => {};
 
         let footerSplit: SplitText | undefined;
         let footerTrigger: ScrollTrigger | undefined;

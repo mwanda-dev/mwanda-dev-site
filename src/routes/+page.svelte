@@ -1,12 +1,12 @@
 <script lang="ts">
     import { onMount } from "svelte";
-    import { initMaskedTextReveal } from "#lib/animations/splitReveal.ts";
+    import { initMaskedTextRevealAfterPreloader } from "#lib/animations/splitReveal.ts";
 
     let pageEl: HTMLElement | undefined;
 
     onMount(() => {
         if (!pageEl) return;
-        return initMaskedTextReveal(pageEl);
+        return initMaskedTextRevealAfterPreloader(pageEl);
     });
 
     const capabilities = [
@@ -36,7 +36,7 @@
                 data-split-immediate
                 data-split-delay="0.16"
             >
-                Web design, engineering &amp; automation
+                Web design, Engineering &amp; Automation
             </p>
         </div>
 
