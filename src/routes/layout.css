@@ -4,7 +4,7 @@
 
  @layer base {
     :root {
-        --bg: hsla(0, 0%, 8%, 1);
+        --bg: hsla(0, 0%, 5%, 1);
         --fg: hsla(0, 0%, 89%, 1);
         --fg-muted: hsla(0, 0%, 89%, 0.86);
         --fg-subtle: hsla(0, 0%, 89%, 0.56);
