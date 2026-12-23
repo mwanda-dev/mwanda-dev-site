@@ -52,3 +52,10 @@ npm run build
 ```
 
 You can preview the production build with `npm run preview`.
+
+## GPU text
+
+The site builds its GPU glyph data from the bundled Overused Grotesk variable
+font. To regenerate it, install `fonttools` with
+`python3 -m pip install -r requirements-build.txt`, then run
+`pnpm build:glyphs`. The site falls back to DOM text when WebGPU is unavailable.

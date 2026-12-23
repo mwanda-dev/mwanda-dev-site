@@ -2,6 +2,14 @@
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 
+@font-face {
+    font-family: "Overused Grotesk";
+    src: url("/assets/OverusedGroteskRoman-VF.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 300 900;
+    font-display: swap;
+}
+
  @layer base {
     :root {
         --bg: hsla(0, 0%, 5%, 1);
@@ -17,7 +25,7 @@
 
     html,
     body {
-        font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-family: "Overused Grotesk", sans-serif;
         letter-spacing: -0.025em;
         color: var(--fg);
         background-color: var(--bg);
@@ -103,7 +111,7 @@
     grid-column: content-start / content-end;
     position: relative;
     z-index: 2;
-    min-height: 100vh;
+    /* min-height: 100vh; */
     min-height: 100dvh;
     container-type: inline-size;
 }
@@ -129,7 +137,6 @@
     font-variant-numeric: tabular-nums;
     line-height: 1;
     white-space: nowrap;
-    clip-path: inset(0 100% 0 0);
 }
 
 .preloader-wordmark {
@@ -145,7 +152,6 @@
     letter-spacing: -0.055em;
     white-space: nowrap;
     color: var(--bg);
-    visibility: hidden;
 }
 
 /* Static film grain overlay via feTurbulence */
@@ -158,6 +164,20 @@
     z-index: 100;
     opacity: 0.3;
     mix-blend-mode: overlay;
+}
+
+.gpu-text-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 201;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+body.gpu-text-active .gpu-text-layer {
+    opacity: 1;
 }
 
 /* Main scrolling shell that slides up to reveal the fixed footer */

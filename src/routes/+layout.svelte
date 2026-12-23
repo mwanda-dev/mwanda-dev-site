@@ -9,6 +9,7 @@
     import { ScrollTrigger } from "gsap/ScrollTrigger";
     import { SplitText } from "gsap/SplitText";
     import { CustomEase } from "gsap/CustomEase";
+    import { initGpuText } from "#lib/gpu-text/init.ts";
     import {
         initMaskedTextRevealAfterPreloader,
         PRELOADER_REVEAL_EVENT,
@@ -24,7 +25,7 @@
     let preloaderBackdropEl: HTMLElement | undefined;
     let preloaderPanelEl: HTMLElement | undefined;
     let preloaderCounterEl: HTMLElement | undefined;
-    let preloaderWordmarkEl: HTMLElement | undefined;
+    let gpuTextCanvasEl: HTMLCanvasElement | undefined;
 
     onMount(() => {
         gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
@@ -36,34 +37,41 @@
         }
 
         let preloaderTimeline: gsap.core.Timeline | undefined;
-        let preloaderWordmarkSplit: SplitText | undefined;
-        let preloaderWordmarkTween: gsap.core.Tween | undefined;
+        let footerSplit: SplitText | undefined;
+        let footerTrigger: ScrollTrigger | undefined;
+        let footerTween: gsap.core.Tween | undefined;
         const cleanupNavReveal = navEl
             ? initMaskedTextRevealAfterPreloader(navEl)
             : () => {};
         const startInitialReveals = () => {
             window.dispatchEvent(new Event(PRELOADER_REVEAL_EVENT));
         };
+        let cleanupGpuText = () => {};
+        let gpuTextDisposed = false;
+
+        if (gpuTextCanvasEl) {
+            const scheduleGpuFrame = (render: (time: number) => void) => {
+                const tick = (time: number) => render(time * 1000);
+                gsap.ticker.add(tick);
+                return () => gsap.ticker.remove(tick);
+            };
+            void initGpuText(gpuTextCanvasEl, scheduleGpuFrame).then((cleanup) => {
+                if (gpuTextDisposed) cleanup();
+                else cleanupGpuText = cleanup;
+            });
+        }
 
         if (
             preloaderEl &&
             preloaderBackdropEl &&
             preloaderPanelEl &&
-            preloaderCounterEl &&
-            preloaderWordmarkEl
+            preloaderCounterEl
         ) {
             if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
                 gsap.set(preloaderEl, { display: "none" });
                 startInitialReveals();
             } else {
                 isPreloading = true;
-                preloaderWordmarkSplit = SplitText.create(preloaderWordmarkEl, {
-                    type: "chars",
-                    mask: "lines",
-                    charsClass: "letter",
-                });
-                gsap.set(preloaderWordmarkSplit.chars, { yPercent: 110 });
-                gsap.set(preloaderWordmarkEl, { visibility: "visible" });
 
                 const panelBounds = preloaderPanelEl.getBoundingClientRect();
                 preloaderBackdropEl.style.setProperty(
@@ -81,8 +89,6 @@
                         preloaderCounterEl.textContent = `${Math.round(progress.value)}%`;
                     }
                 };
-                const wordmarkAtThirtyFivePercent =
-                    0.2 + ((35 - 20) / (55 - 20)) * 0.25;
                 const revealAt = 0.85 + 0.2;
                 const headerRevealAt = revealAt + 0.4 + 0.2;
                 const viewportHeight = CSS.supports("height", "100dvh")
@@ -98,15 +104,6 @@
                     })
                     .to(
                         preloaderPanelEl,
-                        {
-                            clipPath: "inset(0)",
-                            duration: 0.2,
-                            ease: "preloader-ease",
-                        },
-                        0,
-                    )
-                    .to(
-                        preloaderCounterEl,
                         {
                             clipPath: "inset(0)",
                             duration: 0.2,
@@ -158,42 +155,7 @@
                         },
                         0.8,
                     )
-                    .call(
-                        () => {
-                            if (!preloaderWordmarkSplit) return;
-                            preloaderWordmarkTween = gsap.fromTo(
-                                preloaderWordmarkSplit.chars,
-                                { yPercent: 110 },
-                                {
-                                    yPercent: 0,
-                                    duration: 0.7,
-                                    stagger: 0.025,
-                                    ease: "osmo-ease",
-                                },
-                            );
-                        },
-                        [],
-                        wordmarkAtThirtyFivePercent,
-                    )
-                    .set(preloaderCounterEl, { autoAlpha: 0 }, revealAt)
                     .call(startInitialReveals, [], headerRevealAt)
-                    .call(
-                        () => {
-                            if (!preloaderWordmarkSplit) return;
-                            preloaderWordmarkTween?.kill();
-                            preloaderWordmarkTween = gsap.to(
-                                preloaderWordmarkSplit.chars,
-                                {
-                                    yPercent: 110,
-                                    duration: 0.2,
-                                    stagger: 0.012,
-                                    ease: "osmo-ease",
-                                },
-                            );
-                        },
-                        [],
-                        revealAt + 0.4,
-                    )
                     .to(
                         preloaderPanelEl,
                         {
@@ -255,10 +217,6 @@
         gsap.ticker.add(updateLenis);
         gsap.ticker.lagSmoothing(0);
 
-        let footerSplit: SplitText | undefined;
-        let footerTrigger: ScrollTrigger | undefined;
-        let footerTween: gsap.core.Tween | undefined;
-
         if (footerWordmarkEl && shellEl) {
             footerSplit = SplitText.create(footerWordmarkEl, {
                 type: "chars",
@@ -294,9 +252,9 @@
         }
 
         return () => {
+            gpuTextDisposed = true;
+            cleanupGpuText();
             preloaderTimeline?.kill();
-            preloaderWordmarkTween?.kill();
-            preloaderWordmarkSplit?.revert();
             footerTrigger?.kill();
             footerTween?.kill();
             footerSplit?.revert();
@@ -337,9 +295,7 @@
 >
     <div class="preloader-backdrop" bind:this={preloaderBackdropEl}></div>
     <div class="preloader-content">
-        <p class="preloader-wordmark" bind:this={preloaderWordmarkEl}>
-            MWANDA.DEV
-        </p>
+        <p class="preloader-wordmark">MWANDA.DEV</p>
     </div>
     <div class="preloader-panel" bind:this={preloaderPanelEl}>
         <p class="preloader-counter" bind:this={preloaderCounterEl}>0%</p>
@@ -402,3 +358,8 @@
         </p>
     </div>
 </footer>
+<canvas
+    class="gpu-text-layer"
+    bind:this={gpuTextCanvasEl}
+    aria-hidden="true"
+></canvas>
