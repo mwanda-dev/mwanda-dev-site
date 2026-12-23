@@ -1,8 +1,10 @@
 import { Font } from "./font"
 import { TextLayer } from "./layer"
+import { lensInk, lensPose } from "./shaders"
 
 const noop = () => {}
 type FrameScheduler = (render: (time: number) => void) => () => void
+const LENS_RADIUS = 176
 
 export async function initGpuText(
 	canvas: HTMLCanvasElement,
@@ -21,10 +23,44 @@ export async function initGpuText(
 	const warnedRoots = new Set<HTMLElement>()
 	const textRoots = Array.from(
 		document.querySelectorAll<HTMLElement>(
-			".preloader, .page-shell",
+			".preloader, .page-shell, .site-footer-reveal",
 		),
 	)
 	const preloaderRoot = textRoots.find((root) => root.matches(".preloader"))
+	const pageRoot = textRoots.find((root) => root.matches(".page-shell"))
+	const footerRoot = textRoots.find((root) => root.matches(".site-footer-reveal"))
+	const lens = {
+		x: 0,
+		y: 0,
+		targetX: 0,
+		targetY: 0,
+		strength: 0,
+		targetStrength: 0,
+	}
+	const textNodeAtPoint = (x: number, y: number) =>
+		document.caretPositionFromPoint?.(x, y)?.offsetNode ??
+		document.caretRangeFromPoint?.(x, y)?.startContainer ??
+		null
+	const onPointerMove = (event: PointerEvent) => {
+		lens.targetX = event.clientX
+		lens.targetY = event.clientY
+
+		if (event.pointerType === "touch") {
+			lens.targetStrength = 0
+			return
+		}
+
+		const root =
+			event.target instanceof Element
+				? event.target.closest(".page-shell, .site-footer-reveal")
+				: null
+		const node = textNodeAtPoint(event.clientX, event.clientY)
+		lens.targetStrength =
+			root && node?.nodeType === Node.TEXT_NODE && root.contains(node) ? 1 : 0
+	}
+	const onPointerOut = (event: PointerEvent) => {
+		if (event.relatedTarget === null) lens.targetStrength = 0
+	}
 	const originalTextFill = new Map(
 		textRoots.map((root) => [
 			root,
@@ -109,6 +145,8 @@ export async function initGpuText(
 		disposed = true
 		stopFrame()
 		restoreDom()
+		document.removeEventListener("pointermove", onPointerMove)
+		document.removeEventListener("pointerout", onPointerOut)
 		for (const { root, invalidate } of interactionHandlers) {
 			root.removeEventListener("pointerover", invalidate)
 			root.removeEventListener("pointerout", invalidate)
@@ -148,6 +186,8 @@ export async function initGpuText(
 
 		device.pushErrorScope("validation")
 		layer = new TextLayer(device, format, {
+			pose: lensPose,
+			ink: lensInk,
 			hideDom: false,
 			max: textRoots.length + 1,
 		})
@@ -156,9 +196,11 @@ export async function initGpuText(
 			layer!.add(
 				root,
 				font,
-				{ live: root.matches(".preloader") },
+				{ live: root.matches(".preloader, .site-footer-reveal") },
 			),
 		)
+		document.addEventListener("pointermove", onPointerMove, { passive: true })
+		document.addEventListener("pointerout", onPointerOut, { passive: true })
 		for (const root of textRoots) {
 			const invalidate = invalidateOnInteraction(root)
 			root.addEventListener("pointerover", invalidate)
@@ -185,6 +227,19 @@ export async function initGpuText(
 					const text = layer!.elements.get(root)
 					if (text) text.alpha = mainVisible ? 1 : 0
 				}
+			}
+
+			lens.x += (lens.targetX - lens.x) * 0.18
+			lens.y += (lens.targetY - lens.y) * 0.18
+			lens.strength += (lens.targetStrength - lens.strength) * 0.18
+			const lensData = [lens.x, lens.y, LENS_RADIUS, lens.strength]
+			for (const text of layer!.elements.values()) {
+				text.user0.set(lensData)
+			}
+			const pageText = pageRoot && layer!.elements.get(pageRoot)
+			const footerText = footerRoot && layer!.elements.get(footerRoot)
+			if (pageText && footerText) {
+				footerText.user1.set([pageText.top + pageText.height, 1, 0, 0])
 			}
 
 			layer!.update({ time: time / 1000 })

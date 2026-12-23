@@ -54,6 +54,49 @@ export const flat = /* wgsl */ `
 	}
 `
 
+export const lensPose = /* wgsl */ `
+	const LENS_ACTIVE_RADIUS: f32 = 0.72;
+	const LENS_FADE_START: f32 = 0.75;
+	const LENS_MAGNIFICATION: f32 = 0.06;
+
+	fn lensInfluence(point: vec2f, pointer: vec4f) -> f32 {
+		let radius = max(pointer.z, 1.0);
+		let activeRadius = radius * LENS_ACTIVE_RADIUS;
+		let fadeStart = activeRadius * LENS_FADE_START;
+		return 1.0 - smoothstep(fadeStart, activeRadius, length(point - pointer.xy));
+	}
+
+	fn lensSourcePoint(point: vec2f, pointer: vec4f) -> vec2f {
+		let delta = point - pointer.xy;
+		let amount = LENS_MAGNIFICATION * clamp(pointer.w, 0.0, 1.0)
+			* lensInfluence(point, pointer);
+		let magnification = 1.0 + amount;
+		return point - delta * (1.0 - 1.0 / magnification);
+	}
+
+	fn pose(g: Glyph) -> Pose {
+		var p = rest();
+		p.fx = g.user0;
+		p.fx2 = g.user1;
+		let strength = clamp(g.user0.w, 0.0, 1.0);
+		let reach = (g.user0.z * LENS_ACTIVE_RADIUS * LENS_MAGNIFICATION + 2.5)
+			* strength / max(g.size, 1.0);
+		p.reach = vec2f(reach);
+		return p;
+	}
+`
+
+export const lensInk = /* wgsl */ `
+	fn ink(i: InkIn) -> Ink {
+		let influence = lensInfluence(i.px, i.fx);
+		let source = lensSourcePoint(i.px, i.fx);
+		let em = i.em + vec2f(source.x - i.px.x, i.px.y - source.y) / max(i.size, 1e-3);
+		let alpha = select(1.0, 0.0, i.fx2.y > 0.5 && i.px.y < i.fx2.x);
+		let tint = vec4f(0.78, 0.72, 1.0, 0.08 * influence * clamp(i.fx.w, 0.0, 1.0));
+		return Ink(em, alpha, tint, 0.0, 0.0);
+	}
+`
+
 /* vec4s per element row: rect / (count, alpha, -, -) / user0 / user1.
    Must match TextLayer's ROW. */
 export const ROW = 4
@@ -527,8 +570,9 @@ export const shader = (pose: string = still, ink: string = flat) => /* wgsl */ `
 
 		if (in.center.w < 0.5 && view.clip.z > 0.0 && (css.x < view.clip.x || css.x > view.clip.x + view.clip.z
 			|| css.y < view.clip.y || css.y > view.clip.y + view.clip.w)) { discard; }
-		if (in.clipEnabled > 0.5 && (css.x < in.clip.x || css.x > in.clip.z
-			|| css.y < in.clip.y || css.y > in.clip.w)) { discard; }
+		let clipPoint = lensSourcePoint(css, in.fx);
+		if (in.clipEnabled > 0.5 && (clipPoint.x < in.clip.x || clipPoint.x > in.clip.z
+			|| clipPoint.y < in.clip.y || clipPoint.y > in.clip.w)) { discard; }
 
 		/* a soft glyph is solved as if its pixels were bigger: the box blur —
 		   the pose's, plus whatever this pixel's ink() asked for */
@@ -546,9 +590,22 @@ export const shader = (pose: string = still, ink: string = flat) => /* wgsl */ `
 			cov = mix(cov, 1.0 - abs(cov * 2.0 - 1.0), clamp(k.edge, 0.0, 1.0));
 		}
 
-		/* premultiplied */
+		let depth = lensInfluence(css, in.fx) * clamp(in.fx.w, 0.0, 1.0);
+		var shadowCov = 0.0;
+		if (depth > 0.001) {
+			let shadowFoot = foot + depth * view.dpr;
+			let shadowPpx = 1.0 / max(ex * shadowFoot, 1e-6);
+			let shadowPpy = 1.0 / max(ey * shadowFoot, 1e-6);
+			let shadowEm = k.em + vec2f(0.0, 2.0 / max(in.center.z, 1.0));
+			shadowCov = coverage(shadowEm, shadowPpx, shadowPpy, u32(in.glyph.x + 0.5), i32(in.glyph.y + 0.5), in.bbox, view.opts.x > 0.5);
+		}
+
+		/* premultiplied; the pointer-local shadow suggests lift without moving glyphs independently */
 		let rgb = mix(in.color.rgb, k.tint.rgb, clamp(k.tint.a, 0.0, 1.0));
-		let a = cov * in.color.a * clamp(k.alpha, 0.0, 1.0);
-		return vec4f(rgb * a, a);
+		let mainAlpha = cov * in.color.a * clamp(k.alpha, 0.0, 1.0);
+		let shadowAlpha = shadowCov * in.color.a * depth * 0.22;
+		let a = mainAlpha + shadowAlpha * (1.0 - mainAlpha);
+		let color = rgb * mainAlpha + vec3f(0.0) * shadowAlpha * (1.0 - mainAlpha);
+		return vec4f(color, a);
 	}
 `

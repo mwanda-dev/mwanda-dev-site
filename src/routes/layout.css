@@ -23,6 +23,10 @@
         --footer-height: clamp(14rem, 32vw, 26rem);
     }
 
+    html {
+        font-size: 112.5%;
+    }
+
     html,
     body {
         font-family: "Overused Grotesk", sans-serif;
