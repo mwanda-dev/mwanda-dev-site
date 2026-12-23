@@ -231,12 +231,11 @@
                         preloaderPanelEl,
                         {
                             backgroundColor: "transparent",
-                            duration: 0.8,
-                            ease: "preloader-ease",
+                            duration: 0.01,
                         },
                         revealAt,
                     )
-                    .timeScale(0.4);
+                    .timeScale(0.5);
             }
         } else {
             startInitialReveals();
