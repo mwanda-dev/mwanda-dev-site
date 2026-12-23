@@ -69,6 +69,10 @@ export type TextOptions = {
 }
 
 const windowScroll = () => ({ x: scrollX, y: scrollY })
+const viewportSize = () => ({
+	width: document.documentElement.clientWidth,
+	height: document.documentElement.clientHeight,
+})
 
 const POOL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=/<>?$@'
 
@@ -380,6 +384,7 @@ export class TextLayer {
 	 */
 	update(view: View) {
 		if (this.stale) this.readRects()
+		const { width: viewportWidth, height: viewportHeight } = viewportSize()
 
 		/*
 		 * Measure what changed, nearest the viewport first, until the frame's
@@ -389,8 +394,7 @@ export class TextLayer {
 		const dirty = [...this.elements.values()].filter((t) => t.dirty)
 
 		if (dirty.length) {
-			const vh = innerHeight
-			const away = (t: TextElement) => Math.max(0, t.top - vh, -(t.top + t.height))
+			const away = (t: TextElement) => Math.max(0, t.top - viewportHeight, -(t.top + t.height))
 			dirty.sort((a, b) => away(a) - away(b))
 
 			const until = performance.now() + this.budget
@@ -420,7 +424,6 @@ export class TextLayer {
 
 		for (const face of this.faces.values()) if (face.full) this.repack(face)
 
-		const vh = innerHeight
 		const { x: sx, y: sy } = this.scroll()
 		const r = this.rowData
 
@@ -449,7 +452,7 @@ export class TextLayer {
 
 			/* off screen (with a screen of margin for poses that fly in) or
 			   left to the DOM: width 0 collapses its quads */
-			const on = !t.missing && top + height > -vh && top < vh * 2
+			const on = !t.missing && top + height > -viewportHeight && top < viewportHeight * 2
 
 			r[o] = left
 			r[o + 1] = top
@@ -465,11 +468,11 @@ export class TextLayer {
 
 		const v = this.viewData
 		const clip = view.clip ?? [0, 0, 0, 0]
-		v.set([innerWidth, innerHeight, devicePixelRatio, view.time])
+		v.set([viewportWidth, viewportHeight, devicePixelRatio, view.time])
 		v.set(clip, 4)
 		v.set([view.mode ?? 0, 0, 0, 0], 8)
 		v.set(view.user ?? [0, 0, 0, 0], 12)
-		v.set(view.frame ?? [0, 0, innerWidth, innerHeight], 16)
+		v.set(view.frame ?? [0, 0, viewportWidth, viewportHeight], 16)
 		this.uniforms.forEach((buffer, index) => {
 			v[9] = index
 			this.device.queue.writeBuffer(buffer, 0, v)

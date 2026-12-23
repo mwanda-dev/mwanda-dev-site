@@ -21,6 +21,12 @@
         --accent: hsla(255, 85%, 75%, 1);
         --accent-ink: hsla(0, 0%, 10%, 1);
         --footer-height: clamp(14rem, 32vw, 26rem);
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    ::-webkit-scrollbar {
+         display: none; /* Chromium, Safari, Opera */
     }
 
     html {

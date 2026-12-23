@@ -212,8 +212,11 @@ export async function initGpuText(
 
 		const draw = (time: number) => {
 			const dpr = window.devicePixelRatio || 1
-			const width = Math.max(1, Math.round(canvas.clientWidth * dpr))
-			const height = Math.max(1, Math.round(canvas.clientHeight * dpr))
+			const bounds = canvas.getBoundingClientRect()
+			const frameWidth = Math.max(bounds.width, 1)
+			const frameHeight = Math.max(bounds.height, 1)
+			const width = Math.max(1, Math.round(frameWidth * dpr))
+			const height = Math.max(1, Math.round(frameHeight * dpr))
 
 			if (canvas.width !== width || canvas.height !== height) {
 				canvas.width = width
@@ -242,7 +245,10 @@ export async function initGpuText(
 				footerText.user1.set([pageText.top + pageText.height, 1, 0, 0])
 			}
 
-			layer!.update({ time: time / 1000 })
+			layer!.update({
+				time: time / 1000,
+				frame: [bounds.left, bounds.top, frameWidth, frameHeight],
+			})
 			const encoder = device!.createCommandEncoder()
 			const pass = encoder.beginRenderPass({
 				colorAttachments: [
