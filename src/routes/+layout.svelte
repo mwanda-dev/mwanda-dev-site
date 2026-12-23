@@ -85,6 +85,9 @@
                     0.2 + ((35 - 20) / (55 - 20)) * 0.25;
                 const revealAt = 0.85 + 0.2;
                 const headerRevealAt = revealAt + 0.4 + 0.2;
+                const viewportHeight = CSS.supports("height", "100dvh")
+                    ? "100dvh"
+                    : "100vh";
 
                 preloaderTimeline = gsap
                     .timeline({
@@ -212,7 +215,7 @@
                     .to(
                         preloaderPanelEl,
                         {
-                            height: "100vh",
+                            height: viewportHeight,
                             duration: 0.4,
                             ease: "preloader-ease",
                         },
@@ -221,7 +224,7 @@
                     .to(
                         preloaderBackdropEl,
                         {
-                            "--window-height": "100vh",
+                            "--window-height": viewportHeight,
                             duration: 0.4,
                             ease: "preloader-ease",
                         },

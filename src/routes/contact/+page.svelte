@@ -27,66 +27,66 @@
 </script>
 
 <div class="page-grid" bind:this={pageEl}>
-    <header class="page-header">
-        <div class="page-header-meta">
-            <p
-                class="label"
-                data-split="lines"
-                data-split-immediate
-                data-split-delay="0.12"
-            >
-                Mwanda.dev
-            </p>
-            <p
-                class="meta-detail"
-                data-split="lines"
-                data-split-immediate
-                data-split-delay="0.16"
-            >
-                Selected work &amp; enquiries
-            </p>
-        </div>
+    <!-- <header class="page-header">
+         <div class="page-header-meta">
+         <p
+         class="label"
+         data-split="lines"
+         data-split-immediate
+         data-split-delay="0.12"
+         >
+         Mwanda.dev
+         </p>
+         <p
+         class="meta-detail"
+         data-split="lines"
+         data-split-immediate
+         data-split-delay="0.16"
+         >
+         Selected work &amp; enquiries
+         </p>
+         </div>
 
-        <h1
-            class="page-header-title"
-            data-split="letters"
-            data-split-immediate
-            data-split-delay="0.08"
-        >
-            Work
-        </h1>
-        <p
-            class="page-header-aside"
-            data-split="lines"
-            data-split-immediate
-            data-split-delay="0.2"
-        >
-            Selected projects across website design, front-end engineering, and
-            automation.
-        </p>
-    </header>
+         <h1
+         class="page-header-title"
+         data-split="letters"
+         data-split-immediate
+         data-split-delay="0.08"
+         >
+         Work
+         </h1>
+         <p
+         class="page-header-aside"
+         data-split="lines"
+         data-split-immediate
+         data-split-delay="0.2"
+         >
+         Selected projects across website design, front-end engineering, and
+         automation.
+         </p>
+         </header>
 
-    <section class="work-section">
-        <ul class="work-list">
-            {#each projects as project, i}
-                <li class="work-item">
-                    <span class="work-index"
-                        >{String(i + 1).padStart(2, "0")}</span
-                    >
-                    <h2 class="work-title" data-split="words">
-                        {project.name}
-                    </h2>
-                    <p class="work-outcome" data-split="lines">
-                        {project.outcome}
-                    </p>
-                </li>
-            {/each}
-        </ul>
-        <p class="note" data-split="lines">
-            More detailed case studies available on request.
-        </p>
-    </section>
-
+         <section class="work-section">
+         <ul class="work-list">
+         {#each projects as project, i}
+         <li class="work-item">
+         <span class="work-index"
+         >{String(i + 1).padStart(2, "0")}</span
+         >
+         <h2 class="work-title" data-split="words">
+         {project.name}
+         </h2>
+         <p class="work-outcome" data-split="lines">
+         {project.outcome}
+         </p>
+         </li>
+         {/each}
+         </ul>
+         <p class="note" data-split="lines">
+         More detailed case studies available on request.
+         </p>
+         </section>
+    -->
     <section class="section">
         <div class="section-head">
             <span class="section-index">01</span>
