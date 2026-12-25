@@ -10,12 +10,12 @@
     });
 
     const capabilities = [
-        "Custom website design and development",
-        "Semantic, accessible front-end",
-        "Brand-sensitive visual systems",
-        "Workflow and process automation",
-        "Lightweight internal tools and integrations",
-        "Ongoing refinement after launch",
+        "Custom websites designed to look right on mobile and desktop",
+        "Landing pages, media kits, and link hubs for creators",
+        "Enquiry, booking, and onboarding flows",
+        "Automated follow-ups and personalized email",
+        "Simple tools to keep recurring work out of your inbox",
+        "Updates and improvements after launch",
     ];
 </script>
 
@@ -36,7 +36,7 @@
                 data-split-immediate
                 data-split-delay="0.16"
             >
-                Web design, Engineering &amp; Automation
+                Websites &amp; business systems
             </p>
         </div>
 
@@ -46,8 +46,8 @@
             data-split-immediate
             data-split-delay="0.08"
         >
-            Architecture &amp; Construction<br />
-            for the Modern Web.
+            Websites that match<br />
+            your level.
         </h1>
 
         <div class="hero-foot">
@@ -57,7 +57,7 @@
                 data-split-immediate
                 data-split-delay="0.28"
             >
-                Lusaka, Zambia — Remote &amp; local
+                Lusaka, Zambia — local &amp; remote
             </p>
             <p
                 class="lede"
@@ -65,8 +65,8 @@
                 data-split-immediate
                 data-split-delay="0.22"
             >
-                Automations that remove friction.<br />
-                One person. Full accountability.
+                For creators with an audience and businesses with real
+                customers, so you stop running everything out of your DMs.
             </p>
         </div>
     </header>
@@ -78,18 +78,19 @@
         </div>
         <div class="section-body text-block">
             <p class="text-lead" data-split="words">
-                Most clients come to me because they need both the surface and
-                the system.
+                If you're already getting attention or serving clients, your
+                website should reflect that.
             </p>
             <p data-split="lines">
-                Websites designed and built by the same person — no handoff
-                gaps. Automations that handle the repetitive work: form
-                processing, data flows, notifications, internal tools, content
-                pipelines.
+                I design and build sites that look right on every screen, then
+                set up the behind-the-scenes stuff that saves you hours each
+                week. That usually means things like enquiry and booking forms,
+                email lists, personalized follow-ups, and simple tools that keep
+                orders or client info organized.
             </p>
             <p data-split="lines">
-                Clean, maintainable code and considered visual systems so the
-                result still works and still looks intentional a year later.
+                Because one person handles both the design and the technical
+                side, nothing gets lost in handoff.
             </p>
         </div>
     </section>
@@ -97,17 +98,19 @@
     <section class="section">
         <div class="section-head">
             <span class="section-index">02</span>
-            <h2 class="section-title" data-split="words">How it works</h2>
+            <h2 class="section-title" data-split="words">Who this is for</h2>
         </div>
         <div class="section-body text-block">
             <p class="text-lead" data-split="words">
-                You talk to me. I scope it. I design it. I build it. I hand it
-                over with documentation and, where useful, the automations that
-                make it sustainable.
+                I mostly work with creators and influencers who want to own
+                their audience instead of relying entirely on social algorithms,
+                along with local service businesses that are tired of handling
+                every enquiry by hand.
             </p>
             <p data-split="lines">
-                No large team. No account managers. Direct communication and
-                clear delivery.
+                If you're a founder with a real offer already in motion, that
+                works too. I'm not a fit for idea-stage pitches, equity deals,
+                or quick cheap jobs.
             </p>
         </div>
     </section>
@@ -115,7 +118,7 @@
     <section class="section">
         <div class="section-head">
             <span class="section-index">03</span>
-            <h2 class="section-title" data-split="words">Capabilities</h2>
+            <h2 class="section-title" data-split="words">What I build</h2>
         </div>
         <div class="section-body">
             <ul class="capability-list">
@@ -133,8 +136,8 @@
 
     <section class="cta">
         <p class="cta-copy" data-split="lines">
-            If you have a site that needs to be designed and built properly, or
-            processes that should run without constant attention —
+            Already have an audience or a running business and want a better
+            setup behind it?
         </p>
         <div class="cta-action">
             <a href="/contact" class="text-link">Get in touch →</a>

@@ -90,21 +90,16 @@
     <section class="section">
         <div class="section-head">
             <span class="section-index">01</span>
-            <h2 class="section-title" data-split="words">About the practice</h2>
+            <h2 class="section-title" data-split="words">Working with me</h2>
         </div>
         <div class="section-body text-block">
             <p class="text-lead" data-split="words">
-                I operate as a sole trader. That means you work directly with
-                the person designing and building the work.
+                You work directly with me from the first message to launch.
             </p>
             <p data-split="lines">
-                Decisions are fast. Responsibility is clear. The work is mine
-                from first conversation to final delivery.
-            </p>
-            <p data-split="lines">
-                I focus on sites and systems that need both visual quality and
-                technical reliability. Most of the work sits at the intersection
-                of design, front-end development, and practical automation.
+                I scope the project, design it, build it, and hand it over with
+                clear notes so you aren't stuck waiting on someone else for
+                small changes.
             </p>
         </div>
     </section>
@@ -131,9 +126,10 @@
                 Available for remote work and local clients.
             </p>
             <p data-split="lines">
-                Prefer a short message with context — what you’re trying to
-                achieve, timeline, any constraints. I’ll reply with a clear next
-                step within a working day.
+                Send a short message with what you already do, where your
+                audience or customers find you, and what's currently eating up
+                your time. You don't need a deck or a huge brief, just the real
+                picture. I'll get back to you within a working day.
             </p>
         </div>
     </section>
