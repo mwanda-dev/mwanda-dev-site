@@ -55,10 +55,12 @@
                 gsap.ticker.add(tick);
                 return () => gsap.ticker.remove(tick);
             };
-            void initGpuText(gpuTextCanvasEl, scheduleGpuFrame).then((cleanup) => {
-                if (gpuTextDisposed) cleanup();
-                else cleanupGpuText = cleanup;
-            });
+            void initGpuText(gpuTextCanvasEl, scheduleGpuFrame).then(
+                (cleanup) => {
+                    if (gpuTextDisposed) cleanup();
+                    else cleanupGpuText = cleanup;
+                },
+            );
         }
 
         if (
@@ -288,11 +290,7 @@
     <rect width="100%" height="100%" filter="url(#grain-filter)" />
 </svg>
 
-<div
-    class="preloader page-grid"
-    bind:this={preloaderEl}
-    aria-hidden="true"
->
+<div class="preloader page-grid" bind:this={preloaderEl} aria-hidden="true">
     <div class="preloader-backdrop" bind:this={preloaderBackdropEl}></div>
     <div class="preloader-content">
         <p class="preloader-wordmark">MWANDA.DEV</p>
@@ -348,6 +346,28 @@
         <div class="footer-meta">
             <p class="footer-left">Mwanda.dev</p>
             <p class="footer-right">Lusaka, Zambia — Remote &amp; local</p>
+            <nav class="footer-socials" aria-label="Social media">
+                <a
+                    href="https://wa.me/260771327426"
+                    target="_blank"
+                    rel="noopener noreferrer">WhatsApp</a
+                >
+                <a
+                    href="https://www.instagram.com/mwanda.dev"
+                    target="_blank"
+                    rel="noopener noreferrer">Instagram</a
+                >
+                <a
+                    href="https://www.linkedin.com/in/mwanda-chipongo"
+                    target="_blank"
+                    rel="noopener noreferrer">LinkedIn</a
+                >
+                <a
+                    href="https://github.com/mwanda-dev"
+                    target="_blank"
+                    rel="noopener noreferrer">GitHub</a
+                >
+            </nav>
         </div>
         <p
             class="footer-wordmark"
@@ -358,8 +378,5 @@
         </p>
     </div>
 </footer>
-<canvas
-    class="gpu-text-layer"
-    bind:this={gpuTextCanvasEl}
-    aria-hidden="true"
+<canvas class="gpu-text-layer" bind:this={gpuTextCanvasEl} aria-hidden="true"
 ></canvas>

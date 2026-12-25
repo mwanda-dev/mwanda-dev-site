@@ -12,7 +12,7 @@
 
  @layer base {
     :root {
-        --bg: hsla(0, 0%, 4%, 1);
+        --bg: hsla(0, 0%, 5%, 1);
         --fg: hsla(0, 0%, 89%, 1);
         --fg-muted: hsla(0, 0%, 89%, 0.86);
         --fg-subtle: hsla(0, 0%, 89%, 0.56);
@@ -620,6 +620,30 @@ body.gpu-text-active .gpu-text-layer {
     background-color: hsla(255, 75%, 80%, 0.54);
 }
 
+.contact-whatsapp:hover {
+    background-color: hsla(255, 75%, 80%, 0.54);
+}
+
+.contact-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+}
+
+.contact-whatsapp {
+    display: inline-block;
+    font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+    font-weight: 300;
+    letter-spacing: -0.025em;
+    text-decoration: none;
+    padding: 0.1rem 0.25rem 0.2rem;
+    margin-left: -0.25rem;
+    border-bottom: 2px solid var(--accent);
+    margin-bottom: 1rem;
+    transition: background-color 0.2s ease;
+}
+
 /* Fixed Footer Reveal */
 .site-footer-reveal {
     --footer-padding-bottom: clamp(1rem, 2vw, 1.5rem);
@@ -649,11 +673,36 @@ body.gpu-text-active .gpu-text-layer {
 .footer-meta {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
     gap: 0.5rem 2rem;
     font-size: 0.9375rem;
     font-weight: 400;
     letter-spacing: -0.015em;
+}
+
+.footer-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.footer-socials a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0.45rem 0.75rem;
+    background-color: #0a0a0a;
+    color: #fff;
+    font-size: 0.8125rem;
+    line-height: 1;
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.footer-socials a:hover {
+    background-color: #292929;
+    transform: translateY(-1px);
 }
 
 .footer-wordmark {

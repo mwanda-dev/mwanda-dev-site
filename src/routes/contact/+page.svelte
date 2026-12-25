@@ -116,9 +116,17 @@
         </div>
         <div class="section-body text-block">
             <p>
-                <a href="mailto:hello@mwanda.dev" class="contact-email"
-                    >hello@mwanda.dev</a
-                ><br />
+                <span class="contact-links">
+                    <a href="mailto:hello@mwanda.dev" class="contact-email"
+                        >hello@mwanda.dev</a
+                    >
+                    <a
+                        href="https://wa.me/260771327426"
+                        class="contact-whatsapp"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >WhatsApp</a>
+                </span><br />
                 Lusaka, Zambia<br />
                 Available for remote work and local clients.
             </p>
