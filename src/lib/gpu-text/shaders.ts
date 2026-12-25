@@ -91,7 +91,9 @@ export const lensInk = /* wgsl */ `
 		let influence = lensInfluence(i.px, i.fx);
 		let source = lensSourcePoint(i.px, i.fx);
 		let em = i.em + vec2f(source.x - i.px.x, i.px.y - source.y) / max(i.size, 1e-3);
-		let alpha = select(1.0, 0.0, i.fx2.y > 0.5 && i.px.y < i.fx2.x);
+		let clippedByReveal =
+			i.fx2.y > 0.5 && (i.px.y < i.fx2.x || source.y < i.fx2.x);
+		let alpha = select(1.0, 0.0, clippedByReveal);
 		let tint = vec4f(0.78, 0.72, 1.0, 0.08 * influence * clamp(i.fx.w, 0.0, 1.0));
 		return Ink(em, alpha, tint, 0.0, 0.0);
 	}

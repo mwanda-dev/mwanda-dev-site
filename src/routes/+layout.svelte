@@ -16,8 +16,31 @@
     } from "#lib/animations/splitReveal.ts";
     import type { LayoutProps } from "./$types";
 
+    type ClockCharacter = {
+        value: string;
+        previous: string;
+        changed: boolean;
+    };
+
+    const lusakaTime = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Africa/Lusaka",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23",
+    });
+
     let { children }: LayoutProps = $props();
     let isPreloading = $state(false);
+    let clockTime = $state("--:--:--");
+    let isNightTime = $state(false);
+    let clockCharacters = $state<ClockCharacter[]>(
+        Array.from("--:--:--", (value) => ({
+            value,
+            previous: value,
+            changed: false,
+        })),
+    );
     let navEl: HTMLElement | undefined;
     let shellEl: HTMLElement | undefined;
     let footerWordmarkEl: HTMLElement | undefined;
@@ -28,6 +51,55 @@
     let gpuTextCanvasEl: HTMLCanvasElement | undefined;
 
     onMount(() => {
+        let clockTimer: number | undefined;
+        let clockAnimationFrame = 0;
+        const reduceClockMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+        );
+        const updateClock = () => {
+            const now = new Date();
+            const nextTime = lusakaTime.format(now);
+            const timeParts = lusakaTime.formatToParts(now);
+            const hour = Number(
+                timeParts.find((part) => part.type === "hour")?.value,
+            );
+            const minute = Number(
+                timeParts.find((part) => part.type === "minute")?.value,
+            );
+            const minutesSinceMidnight = hour * 60 + minute;
+            isNightTime =
+                minutesSinceMidnight >= 22 * 60 + 30 ||
+                minutesSinceMidnight < 6 * 60;
+            const previousCharacters = clockCharacters;
+            const hasClockTime = clockTime !== "--:--:--";
+            clockCharacters = Array.from(nextTime, (value, index) => {
+                const previous = previousCharacters[index]?.value ?? value;
+                return {
+                    value,
+                    previous,
+                    changed: hasClockTime && value !== previous && value !== ":",
+                };
+            });
+            clockTime = nextTime;
+
+            if (
+                !reduceClockMotion.matches &&
+                clockCharacters.some((character) => character.changed)
+            ) {
+                const animationEndsAt = performance.now() + 500;
+                const syncGpuClock = () => {
+                    document.dispatchEvent(new Event("gpu-text-clock-frame"));
+                    if (performance.now() < animationEndsAt) {
+                        clockAnimationFrame = requestAnimationFrame(syncGpuClock);
+                    }
+                };
+                clockAnimationFrame = requestAnimationFrame(syncGpuClock);
+            }
+
+            clockTimer = window.setTimeout(updateClock, 1000 - (Date.now() % 1000));
+        };
+        updateClock();
+
         gsap.registerPlugin(ScrollTrigger, SplitText, CustomEase);
         if (!CustomEase.get("osmo-ease")) {
             CustomEase.create("osmo-ease", "0.625, 0.05, 0, 1");
@@ -254,6 +326,8 @@
         }
 
         return () => {
+            if (clockTimer !== undefined) window.clearTimeout(clockTimer);
+            cancelAnimationFrame(clockAnimationFrame);
             gpuTextDisposed = true;
             cleanupGpuText();
             preloaderTimeline?.kill();
@@ -266,6 +340,35 @@
         };
     });
 </script>
+
+{#snippet clockReadout(location: string, className: string)}
+    <span
+        class={`live-clock ${className}`}
+        class:clock-night={isNightTime}
+        data-gpu-text-ignore
+        aria-label={`Time in Lusaka, Zambia: ${clockTime}`}
+    >
+        {#if location}<span class="clock-location">{location}</span>{/if}
+        <span class="clock-time" aria-hidden="true">
+            {#each clockCharacters as character, index (index)}
+                {#if character.value === ":"}
+                    <span class="clock-separator">{character.value}</span>
+                {:else}
+                    <span class="clock-digit">
+                        {#key character.value}
+                            {#if character.changed}
+                                <span class="clock-roll clock-roll-old">{character.previous}</span>
+                                <span class="clock-roll clock-roll-new">{character.value}</span>
+                            {:else}
+                                <span class="clock-roll">{character.value}</span>
+                            {/if}
+                        {/key}
+                    </span>
+                {/if}
+            {/each}
+        </span>
+    </span>
+{/snippet}
 
 <svelte:head>
     <link rel="icon" href={favicon} />
@@ -307,6 +410,7 @@
                 <span data-split="letters" data-split-immediate>MWANDA.DEV</span
                 >
             </a>
+            {@render clockReadout("LUSAKA", "live-clock-nav")}
             <nav class="site-links" aria-label="Primary">
                 <a
                     href="/"
@@ -345,7 +449,10 @@
     <div class="site-footer-inner">
         <div class="footer-meta">
             <p class="footer-left">Mwanda.dev</p>
-            <p class="footer-right">Lusaka, Zambia — Remote &amp; local</p>
+            <p class="footer-right">
+                Lusaka, Zambia — Remote &amp; local
+                {@render clockReadout("", "live-clock-footer")}
+            </p>
             <nav class="footer-socials" aria-label="Social media">
                 <a
                     href="https://wa.me/260771327426"

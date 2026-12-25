@@ -231,7 +231,7 @@ body.gpu-text-active .gpu-text-layer {
 }
 
 .site-brand {
-    grid-column: 1 / span 6;
+    grid-column: 1 / span 4;
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
@@ -252,13 +252,84 @@ body.gpu-text-active .gpu-text-layer {
 }
 
 .site-links {
-    grid-column: 7 / span 6;
+    grid-column: 8 / span 5;
     display: flex;
     justify-content: flex-end;
     gap: 2rem;
     font-size: 0.9375rem;
     font-weight: 300;
     letter-spacing: -0.01em;
+}
+
+.live-clock {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    font-size: 1.05em;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    white-space: nowrap;
+    transition: color 0.25s ease;
+}
+
+.live-clock.clock-night {
+    color: #ff626a;
+}
+
+.live-clock-nav {
+    grid-column: 5 / span 3;
+    justify-self: start;
+    font-size: 0.8125rem;
+    letter-spacing: 0.02em;
+    color: var(--fg-subtle);
+}
+
+.live-clock-footer.clock-night {
+    color: #68151d;
+}
+
+.clock-time {
+    display: inline-flex;
+    align-items: baseline;
+    line-height: 1.2;
+}
+
+.clock-digit {
+    position: relative;
+    display: inline-block;
+    height: 1.2em;
+    min-width: 0.62em;
+    overflow: hidden;
+    text-align: center;
+    vertical-align: bottom;
+}
+
+.clock-roll {
+    display: block;
+    line-height: inherit;
+}
+
+.clock-roll-old {
+    position: absolute;
+    inset: 0;
+    animation: clock-roll-out 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.clock-roll-new {
+    animation: clock-roll-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes clock-roll-out {
+    to {
+        transform: translateY(-100%);
+    }
+}
+
+@keyframes clock-roll-in {
+    from {
+        transform: translateY(100%);
+    }
 }
 
 .site-links a {
@@ -816,6 +887,15 @@ body.gpu-text-active .gpu-text-layer {
     .footer-right {
         grid-column: 7 / span 6;
         text-align: right;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: flex-end;
+        gap: 0.5rem;
+    }
+
+    .live-clock-footer {
+        font-variant-numeric: tabular-nums;
     }
 }
 
@@ -828,6 +908,7 @@ body.gpu-text-active .gpu-text-layer {
             grid-column: content-start / content-end;
             grid-template-columns: minmax(0, 1fr) auto;
             column-gap: 1rem;
+            row-gap: 0.65rem;
         }
 
         .site-brand {
@@ -847,6 +928,13 @@ body.gpu-text-active .gpu-text-layer {
             gap: 1rem;
             font-size: 0.8125rem;
             white-space: nowrap;
+        }
+
+        .live-clock-nav {
+            grid-column: 1 / -1;
+            grid-row: 2;
+            justify-self: end;
+            font-size: 0.8125rem;
         }
 
         .hero {
@@ -875,3 +963,14 @@ body.gpu-text-active .gpu-text-layer {
             font-size: 0.8125rem;
         }
     }
+
+@media (prefers-reduced-motion: reduce) {
+    .clock-roll-old {
+        display: none;
+        animation: none;
+    }
+
+    .clock-roll-new {
+        animation: none;
+    }
+}

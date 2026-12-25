@@ -156,6 +156,8 @@ export function measure(el: HTMLElement, font: Font): { placed: Placed[]; missin
 	for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
 		const parent = node.parentElement
 		if (!parent) continue
+		const excludedRoot = parent.closest('[data-gpu-text-ignore]')
+		if (excludedRoot && excludedRoot !== el) continue
 
 		const { size, weight, color, upper, visible } = styleOf(parent)
 		if (!visible) continue

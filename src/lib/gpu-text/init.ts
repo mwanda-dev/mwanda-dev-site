@@ -23,12 +23,13 @@ export async function initGpuText(
 	const warnedRoots = new Set<HTMLElement>()
 	const textRoots = Array.from(
 		document.querySelectorAll<HTMLElement>(
-			".preloader, .page-shell, .site-footer-reveal",
+			".preloader, .page-shell, .site-footer-reveal, .live-clock",
 		),
 	)
 	const preloaderRoot = textRoots.find((root) => root.matches(".preloader"))
 	const pageRoot = textRoots.find((root) => root.matches(".page-shell"))
 	const footerRoot = textRoots.find((root) => root.matches(".site-footer-reveal"))
+	const footerClockRoot = textRoots.find((root) => root.matches(".live-clock-footer"))
 	const lens = {
 		x: 0,
 		y: 0,
@@ -36,6 +37,8 @@ export async function initGpuText(
 		targetY: 0,
 		strength: 0,
 		targetStrength: 0,
+		footerStrength: 0,
+		targetFooterStrength: 0,
 	}
 	const textNodeAtPoint = (x: number, y: number) =>
 		document.caretPositionFromPoint?.(x, y)?.offsetNode ??
@@ -47,6 +50,7 @@ export async function initGpuText(
 
 		if (event.pointerType === "touch") {
 			lens.targetStrength = 0
+			lens.targetFooterStrength = 0
 			return
 		}
 
@@ -55,11 +59,16 @@ export async function initGpuText(
 				? event.target.closest(".page-shell, .site-footer-reveal")
 				: null
 		const node = textNodeAtPoint(event.clientX, event.clientY)
-		lens.targetStrength =
-			root && node?.nodeType === Node.TEXT_NODE && root.contains(node) ? 1 : 0
+		const overText = root && node?.nodeType === Node.TEXT_NODE && root.contains(node)
+		lens.targetStrength = overText ? 1 : 0
+		lens.targetFooterStrength =
+			root?.matches(".site-footer-reveal") && overText ? 1 : 0
 	}
 	const onPointerOut = (event: PointerEvent) => {
-		if (event.relatedTarget === null) lens.targetStrength = 0
+		if (event.relatedTarget === null) {
+			lens.targetStrength = 0
+			lens.targetFooterStrength = 0
+		}
 	}
 	const originalTextFill = new Map(
 		textRoots.map((root) => [
@@ -77,6 +86,11 @@ export async function initGpuText(
 		root: HTMLElement
 		invalidate: () => void
 	}> = []
+	const invalidateClockText = () => {
+		for (const root of textRoots) {
+			if (root.matches(".live-clock")) layer?.invalidateElement(root)
+		}
+	}
 
 	const restoreDom = () => {
 		document.body.classList.remove("gpu-text-active")
@@ -147,6 +161,7 @@ export async function initGpuText(
 		restoreDom()
 		document.removeEventListener("pointermove", onPointerMove)
 		document.removeEventListener("pointerout", onPointerOut)
+		document.removeEventListener("gpu-text-clock-frame", invalidateClockText)
 		for (const { root, invalidate } of interactionHandlers) {
 			root.removeEventListener("pointerover", invalidate)
 			root.removeEventListener("pointerout", invalidate)
@@ -196,9 +211,14 @@ export async function initGpuText(
 			layer!.add(
 				root,
 				font,
-				{ live: root.matches(".preloader, .site-footer-reveal") },
+				{
+					live: root.matches(
+						".preloader, .site-footer-reveal, .live-clock-footer",
+					),
+				},
 			),
 		)
+		document.addEventListener("gpu-text-clock-frame", invalidateClockText)
 		document.addEventListener("pointermove", onPointerMove, { passive: true })
 		document.addEventListener("pointerout", onPointerOut, { passive: true })
 		for (const root of textRoots) {
@@ -235,14 +255,29 @@ export async function initGpuText(
 			lens.x += (lens.targetX - lens.x) * 0.18
 			lens.y += (lens.targetY - lens.y) * 0.18
 			lens.strength += (lens.targetStrength - lens.strength) * 0.18
+			lens.footerStrength +=
+				(lens.targetFooterStrength - lens.footerStrength) * 0.18
 			const lensData = [lens.x, lens.y, LENS_RADIUS, lens.strength]
 			for (const text of layer!.elements.values()) {
 				text.user0.set(lensData)
 			}
-			const pageText = pageRoot && layer!.elements.get(pageRoot)
 			const footerText = footerRoot && layer!.elements.get(footerRoot)
-			if (pageText && footerText) {
-				footerText.user1.set([pageText.top + pageText.height, 1, 0, 0])
+			const footerClockText =
+				footerClockRoot && layer!.elements.get(footerClockRoot)
+			const footerLensData = [
+				lens.x,
+				lens.y,
+				LENS_RADIUS,
+				lens.footerStrength,
+			]
+			footerText?.user0.set(footerLensData)
+			footerClockText?.user0.set(footerLensData)
+
+			const pageText = pageRoot && layer!.elements.get(pageRoot)
+			if (pageText) {
+				const revealTop = pageText.top + pageText.height
+				footerText?.user1.set([revealTop, 1, 0, 0])
+				footerClockText?.user1.set([revealTop, 1, 0, 0])
 			}
 
 			layer!.update({
