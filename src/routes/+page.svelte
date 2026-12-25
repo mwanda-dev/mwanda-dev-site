@@ -13,7 +13,7 @@
         "Custom websites designed to look right on mobile and desktop",
         "Landing pages, media kits, and link hubs for creators",
         "Enquiry, booking, and onboarding flows",
-        "Automated follow-ups and personalized email",
+        "Automated follow-ups and personalized or styled email",
         "Simple tools to keep recurring work out of your inbox",
         "Updates and improvements after launch",
     ];
@@ -22,14 +22,6 @@
 <div class="page-grid" bind:this={pageEl}>
     <header class="hero">
         <div class="hero-meta">
-            <!-- <p
-                 class="label"
-                 data-split="lines"
-                 data-split-immediate
-                 data-split-delay="0.12"
-                 >
-                 Mwanda.dev
-                 </p> -->
             <p
                 class="meta-detail"
                 data-split="lines"
@@ -82,16 +74,24 @@
                 website should reflect that.
             </p>
             <p data-split="lines">
-                I design and build sites that look right on every screen, then
-                set up the behind-the-scenes stuff that saves you hours each
-                week. That usually means things like enquiry and booking forms,
-                email lists, personalized follow-ups, and simple tools that keep
-                orders or client info organized.
+                Nothing gets pulled off a shelf. Your site, your booking flow,
+                and the emails people get after reaching out are all built
+                around how you actually talk and work, so every touchpoint feels
+                unmistakably yours.
             </p>
             <p data-split="lines">
-                Because one person handles both the design and the technical
-                side, nothing gets lost in handoff.
+                Most websites are just a nicer business card sitting next to a
+                messy inbox. I build yours as the center of how everything runs:
+                someone lands on the page, books or buys, gets a reply that
+                actually sounds like you, and never hits a generic form or dead
+                end. When the site and the systems behind it are shaped around
+                you from scratch, the whole thing feels less like "a website"
+                and more like your own corner of the internet.
             </p>
+            <!-- <p data-split="lines">
+                 Because one person handles both the design and the technical
+                 side, nothing gets lost in handoff.
+                 </p> -->
         </div>
     </section>
 
@@ -102,15 +102,15 @@
         </div>
         <div class="section-body text-block">
             <p class="text-lead" data-split="words">
-                I mostly work with creators and influencers who want to own
-                their audience instead of relying entirely on social algorithms,
-                along with local service businesses that are tired of handling
-                every enquiry by hand.
+                I work with creators and influencers who want to own their
+                audience instead of relying entirely on social algorithms, along
+                with local service businesses that are tired of handling every
+                enquiry by hand.
             </p>
             <p data-split="lines">
                 If you're a founder with a real offer already in motion, that
                 works too. I'm not a fit for idea-stage pitches, equity deals,
-                or quick cheap jobs.
+                or quick non-quality jobs.
             </p>
         </div>
     </section>
