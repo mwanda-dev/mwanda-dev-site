@@ -10,6 +10,7 @@
     import { SplitText } from "gsap/SplitText";
     import { CustomEase } from "gsap/CustomEase";
     import { initGpuText } from "#lib/gpu-text/init.ts";
+    import { getPageMeta } from "#lib/siteMeta.ts";
     import {
         initMaskedTextRevealAfterPreloader,
         PRELOADER_REVEAL_EVENT,
@@ -31,6 +32,7 @@
     });
 
     let { children }: LayoutProps = $props();
+    let meta = $derived(getPageMeta(page.url.pathname, page.url.origin));
     let isPreloading = $state(false);
     let clockTime = $state("--:--:--");
     let isNightTime = $state(false);
@@ -371,6 +373,18 @@
 {/snippet}
 
 <svelte:head>
+    <title>{meta.title}</title>
+    <meta name="description" content={meta.description} />
+    <link rel="canonical" href={meta.url} />
+    <meta property="og:type" content={meta.type} />
+    <meta property="og:site_name" content={meta.siteName} />
+    <meta property="og:title" content={meta.title} />
+    <meta property="og:description" content={meta.description} />
+    <meta property="og:url" content={meta.url} />
+    <meta property="og:locale" content={meta.locale} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={meta.title} />
+    <meta name="twitter:description" content={meta.description} />
     <link rel="icon" href={favicon} />
     <noscript>
         <style>
